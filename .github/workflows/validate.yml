@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
+# SPDX-License-Identifier: Apache-2.0
+
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-rules:
+    name: Plugin rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - run: node scripts/check-plugin.mjs
+
+  cursor:
+    name: Cursor manifest
+    runs-on: ubuntu-latest
+    env:
+      # Cursor's own validator, from cursor/plugin-template, pinned to a commit.
+      CURSOR_TEMPLATE_SHA: 46216072ac5750f782f95bb325b4d12b7c3ae9c9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - name: Fetch Cursor's validator
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/cursor/plugin-template/${CURSOR_TEMPLATE_SHA}/scripts/validate-template.mjs" \
+            -o "$RUNNER_TEMP/validate-template.mjs"
+      - run: node "$RUNNER_TEMP/validate-template.mjs"
+
+  claude-code:
+    name: Claude Code manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - run: npm install --global @anthropic-ai/claude-code
+      - run: claude plugin validate .
+      - run: claude plugin validate .claude-plugin/marketplace.json

@@ -2,9 +2,21 @@
   "name": "alethia-agent",
   "version": "0.1.0",
   "description": "Connect your coding agent to Alethia: design, plan and request approval to apply cloud infrastructure across AWS, GCP, Azure and Hetzner.",
-  "author": { "name": "Alethia Labs", "email": "support@alethialabs.io", "url": "https://alethialabs.io" },
+  "author": {
+    "name": "Alethia Labs",
+    "email": "support@alethialabs.io",
+    "url": "https://alethialabs.io"
+  },
   "homepage": "https://alethialabs.io/docs/agents",
   "repository": "https://github.com/alethialabs-io/agent-plugin",
   "license": "Apache-2.0",
-  "keywords": ["alethia", "infrastructure", "kubernetes", "opentofu", "mcp", "platform-engineering"]
+  "keywords": [
+    "alethia",
+    "infrastructure",
+    "kubernetes",
+    "opentofu",
+    "mcp",
+    "platform-engineering"
+  ],
+  "privacyPolicyUrl": "https://alethialabs.io/privacy"
 }
