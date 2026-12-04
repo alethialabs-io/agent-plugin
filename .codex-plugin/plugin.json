@@ -2,11 +2,23 @@
   "name": "alethia-agent",
   "version": "0.1.0",
   "description": "Connect Codex to Alethia: design, plan and request approval to apply cloud infrastructure across AWS, GCP, Azure and Hetzner.",
-  "author": { "name": "Alethia Labs", "email": "support@alethialabs.io", "url": "https://alethialabs.io" },
+  "author": {
+    "name": "Alethia Labs",
+    "email": "support@alethialabs.io",
+    "url": "https://alethialabs.io"
+  },
   "homepage": "https://alethialabs.io/docs/agents",
   "repository": "https://github.com/alethialabs-io/agent-plugin",
   "license": "Apache-2.0",
-  "keywords": ["alethia", "infrastructure", "kubernetes", "opentofu", "mcp"],
+  "keywords": [
+    "alethia",
+    "infrastructure",
+    "kubernetes",
+    "opentofu",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./codex.mcp.json",
   "interface": {
     "displayName": "Alethia",
     "shortDescription": "Design, plan and request approval to apply cloud infrastructure",
