@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "alethia": {
+      "type": "http",
+      "url": "${ALETHIA_MCP_URL}"
+    }
+  }
+}

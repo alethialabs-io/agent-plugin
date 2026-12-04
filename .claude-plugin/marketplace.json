@@ -1,0 +1,18 @@
+{
+  "name": "alethialabs",
+  "owner": { "name": "Alethia Labs", "email": "support@alethialabs.io", "url": "https://alethialabs.io" },
+  "description": "The Alethia agent plugin: the Alethia MCP server and the skills that say when and how to use it.",
+  "plugins": [
+    {
+      "name": "alethia-agent",
+      "source": "./",
+      "description": "Connect your coding agent to Alethia: design, plan and request approval to apply cloud infrastructure across AWS, GCP, Azure and Hetzner.",
+      "version": "0.1.0",
+      "author": { "name": "Alethia Labs", "email": "support@alethialabs.io", "url": "https://alethialabs.io" },
+      "homepage": "https://alethialabs.io/docs/agents",
+      "repository": "https://github.com/alethialabs-io/agent-plugin",
+      "license": "Apache-2.0",
+      "category": "development"
+    }
+  ]
+}
