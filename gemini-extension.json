@@ -1,0 +1,12 @@
+{
+  "name": "alethia-agent",
+  "version": "0.1.1",
+  "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
+  "mcpServers": {
+    "alethia": {
+      "type": "http",
+      "url": "https://alethialabs.io/api/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

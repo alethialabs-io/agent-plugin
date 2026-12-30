@@ -1,5 +1,6 @@
 {
   "name": "alethia-agent",
+  "displayName": "Alethia Labs",
   "version": "0.1.1",
   "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
   "author": {
@@ -18,7 +19,11 @@
     "mcp",
     "platform-engineering"
   ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://alethialabs.io/docs/agents",
+  "supportUrl": "https://alethialabs.io/contact",
   "privacyPolicyUrl": "https://alethialabs.io/privacy",
+  "termsOfServiceUrl": "https://alethialabs.io/terms",
   "userConfig": {
     "mcp_url": {
       "type": "string",

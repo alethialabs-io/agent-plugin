@@ -1,6 +1,6 @@
 {
   "name": "alethia-agent",
-  "displayName": "Alethia",
+  "displayName": "Alethia Labs",
   "version": "0.1.1",
   "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
   "author": {
@@ -15,5 +15,8 @@
     "opentofu",
     "mcp"
   ],
-  "mcpServers": "./mcp.json"
+  "mcpServers": "./mcp.json",
+  "logo": "assets/logo.svg",
+  "homepage": "https://alethialabs.io/docs/agents",
+  "repository": "https://github.com/alethialabs-io/agent-plugin"
 }

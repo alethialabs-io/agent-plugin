@@ -1,7 +1,10 @@
-# Alethia agent plugin
+# Alethia Labs agent plugin
 
-This plugin connects a coding agent (Claude Code, Cursor or Codex) to
-[Alethia](https://alethialabs.io). It gives the agent two things:
+Let your coding agent build your cloud. You approve every apply.
+
+This plugin connects a coding agent (Claude Code, Codex, Cursor or Gemini CLI) to
+[Alethia](https://alethialabs.io). Alethia builds Kubernetes and its backing services in your own AWS,
+Azure or Hetzner account, from your repository, with a signed receipt for each apply. It gives the agent two things:
 
 - the **Alethia MCP server**, so the agent can read your projects, change designs, plan, and ask
   you to approve an apply or a destroy;
@@ -91,6 +94,26 @@ the model directly, add this to `~/.codex/config.toml`:
 direct_only_tool_namespaces = ["mcp__alethia"]
 ```
 
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/alethialabs-io/agent-plugin
+```
+
+`gemini-extension.json` names Alethia Cloud and loads `GEMINI.md` as context. Gemini CLI asks you
+to sign in the first time a tool needs it.
+
+**Your own instance.** A server in your Gemini `settings.json` with the same name replaces the
+extension's:
+
+```json
+{
+  "mcpServers": {
+    "alethia": { "type": "http", "url": "https://alethia.example.com/api/mcp" }
+  }
+}
+```
+
 ### Cursor
 
 Add this repository as a plugin. `.cursor-plugin/plugin.json` points Cursor at `mcp.json`, which
@@ -119,7 +142,9 @@ names Alethia Cloud.
 | `.codex-plugin/plugin.json` | Codex plugin manifest |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
 | `codex.mcp.json` | The server, for Codex (Alethia Cloud) |
-| `scripts/check-plugin.mjs` | Checks the skills and the MCP files |
+| `gemini-extension.json`, `GEMINI.md` | The Gemini CLI extension: the server (Alethia Cloud) and its context file |
+| `assets/` | The Alethia Labs logo (`logo.svg`) and the 1024 px plugin icon (`icon.png`) |
+| `scripts/check-plugin.mjs` | Checks the skills, the MCP files and that every manifest has the same version |
 
 ## The MCP Registry listing
 
