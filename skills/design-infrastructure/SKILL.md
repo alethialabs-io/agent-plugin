@@ -1,6 +1,6 @@
 ---
 name: design-infrastructure
-description: Design or change cloud infrastructure in Alethia through its MCP server. Use when the user wants a new project, a new environment, or a change to an existing design (add a database, resize a cluster, add a region), on AWS, GCP, Azure or Hetzner. Saves a design; never touches the cloud.
+description: Design or change cloud infrastructure in Alethia through its MCP server. Use when the user wants a new project, a new environment, or a change to an existing design (add a database, resize a cluster, add a region), on AWS, Azure or Hetzner. Saves a design; never touches the cloud.
 ---
 
 # Design infrastructure
@@ -12,8 +12,8 @@ plan, and then a person's approval, does that (see the `plan-and-request-apply` 
 The Alethia MCP server is the one configured as `alethia`. Its address is Alethia Cloud,
 `https://alethialabs.io/api/mcp`, unless the user pointed the plugin at their own instance (the
 plugin README says how, per agent). If no Alethia tools are available, tell the user to sign in to
-the server (`/mcp` in Claude Code) and, if they self-host, to check the server address in the
-plugin's settings. Do not guess a URL.
+the server (`/mcp` in Claude Code, `codex mcp login alethia` in Codex, the plugin's sign-in in
+ChatGPT) and, if they self-host, to check the server address in the plugin's settings. Do not guess a URL.
 
 ## Tools you use
 

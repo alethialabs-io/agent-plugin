@@ -1,7 +1,7 @@
 {
   "name": "alethia-agent",
   "displayName": "Alethia Labs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
   "author": {
     "name": "Alethia Labs",

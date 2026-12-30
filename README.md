@@ -2,7 +2,7 @@
 
 Let your coding agent build your cloud. You approve every apply.
 
-This plugin connects a coding agent (Claude Code, Codex, Cursor or Gemini CLI) to
+This plugin connects a coding agent (Claude Code, Codex, Grok Build or Gemini CLI) to
 [Alethia](https://alethialabs.io). Alethia builds Kubernetes and its backing services in your own AWS,
 Azure or Hetzner account, from your repository, with a signed receipt for each apply. It gives the agent two things:
 
@@ -21,7 +21,7 @@ waits until a person opens the approval link in the Alethia console. See
 | `design-infrastructure` | Turns a request ("a Postgres database and a cluster on Hetzner") into a checked design, and saves it. Nothing is created in the cloud. |
 | `import-a-repo` | Scans a git repository, shows what it needs and what it would cost on each cloud, and creates a project from it. |
 | `plan-and-request-apply` | Plans an environment, shows you the plan, its cost and its checks, and asks you to approve the apply or destroy. |
-| `connect-a-cloud` | Checks which cloud accounts are connected, and walks you through connecting AWS, GCP, Azure or Hetzner. |
+| `connect-a-cloud` | Checks which cloud accounts are connected, and walks you through connecting AWS, Azure or Hetzner. |
 | `debug-a-failed-job` | Reads a failed job's logs, explains the cause, and proposes the smallest fix. |
 | `cost-review` | Answers cost questions from Alethia's numbers: a plan's cost change, clouds compared, usage against your plan. |
 | `day-2-operations` | Checks health and drift, and makes routine changes (scale, upgrade, add a service) through a plan and your approval. |
@@ -114,13 +114,14 @@ extension's:
 }
 ```
 
-### Cursor
+### Grok Build (formerly Cursor)
 
-Add this repository as a plugin. `.cursor-plugin/plugin.json` points Cursor at `mcp.json`, which
-names Alethia Cloud.
+Add this repository as a plugin. `.cursor-plugin/plugin.json` (the editor) and
+`.grok-plugin/plugin.json` (the terminal) both point Grok Build at `mcp.json`, which names Alethia
+Cloud.
 
-**Your own instance.** Cursor shows a plugin's MCP configuration read-only. Turn off the plugin's
-`alethia` server in Cursor's MCP settings, and add your own in `~/.cursor/mcp.json`:
+**Your own instance.** Grok Build shows a plugin's MCP configuration read-only. Turn off the plugin's
+`alethia` server in its MCP settings, and add your own in `~/.cursor/mcp.json`:
 
 ```json
 {
@@ -137,11 +138,12 @@ names Alethia Cloud.
 | `skills/` | The eight skills, one folder each |
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `.mcp.json` | The server, for Claude Code (the `mcp_url` option, default Alethia Cloud) |
-| `.cursor-plugin/` | Cursor plugin and marketplace manifests |
-| `mcp.json` | The server, for Cursor (Alethia Cloud) |
-| `.codex-plugin/plugin.json` | Codex plugin manifest |
+| `.cursor-plugin/` | Grok Build (formerly Cursor) plugin and marketplace manifests |
+| `.grok-plugin/plugin.json` | Grok Build manifest for the xAI plugin marketplace |
+| `mcp.json` | The server, for Grok Build (Alethia Cloud) |
+| `.codex-plugin/plugin.json` | Codex and ChatGPT plugin manifest, with the listing and review details |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
-| `codex.mcp.json` | The server, for Codex (Alethia Cloud) |
+| `codex.mcp.json` | The server, for Codex and ChatGPT (Alethia Cloud), with its OAuth endpoints |
 | `gemini-extension.json`, `GEMINI.md` | The Gemini CLI extension: the server (Alethia Cloud) and its context file |
 | `assets/` | The Alethia Labs logo (`logo.svg`) and the 1024 px plugin icon (`icon.png`) |
 | `scripts/check-plugin.mjs` | Checks the skills, the MCP files and that every manifest has the same version |

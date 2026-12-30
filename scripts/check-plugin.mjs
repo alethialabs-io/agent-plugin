@@ -14,7 +14,12 @@
 //      manifest default is the hosted URL. Self-hosters override it per agent (README). No other
 //      address, no environment variable: Claude's plugin directory blocks a `url` that is not an
 //      absolute https URL, `${user_config.KEY}` or "", and Codex does not expand variables at all;
-//   5. every manifest (Claude Code, Codex, Cursor, Gemini) names the same version.
+//   5. every manifest (Claude Code and its marketplace, Codex, Cursor, Grok, Gemini) names the same
+//      version;
+//   6. the Codex manifest and codex.mcp.json hold what OpenAI's upload and review require
+//      (developers.openai.com/plugins/deploy/submission, read 2026-12-30);
+//   7. the Grok manifest points at mcp.json, the fixed address: without it Grok Build reads the Claude
+//      manifest, whose address is a Claude Code option.
 // Run: node scripts/check-plugin.mjs
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -28,6 +33,7 @@ const KNOWN_TOOLS = new Set([
 	"list_resources",
 	"get_resource",
 	"get_plan_result",
+	"get_evidence",
 	"catalog",
 	"cidr_for_hosts",
 	"compare_providers",
@@ -144,8 +150,11 @@ if (/\$\{/.test(readFileSync(join(root, "mcp.json"), "utf8"))) errors.push("mcp.
 
 // 5. Every manifest names the same version.
 const versions = Object.fromEntries(
-	[".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"].map((f) => [f, JSON.parse(readFileSync(join(root, f), "utf8")).version]),
+	[".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".grok-plugin/plugin.json", "gemini-extension.json"].map((f) => [f, JSON.parse(readFileSync(join(root, f), "utf8")).version]),
 );
+for (const plugin of JSON.parse(readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8")).plugins) {
+	versions[`.claude-plugin/marketplace.json (${plugin.name})`] = plugin.version;
+}
 if (new Set(Object.values(versions)).size !== 1) errors.push(`manifests disagree on the version: ${JSON.stringify(versions)}`);
 
 // 4b. The Claude Code option behind ${user_config.mcp_url} defaults to the hosted address.
@@ -164,6 +173,41 @@ for (const file of walk(root).filter((f) => f.endsWith(".json") || f.endsWith(".
 			errors.push(`${file.slice(root.length)}: names the server address ${match[0]}; only ${HOSTED_URL} is allowed`);
 		}
 	}
+}
+
+// 6. What OpenAI requires of the Codex package.
+const codex = JSON.parse(readFileSync(join(root, ".codex-plugin/plugin.json"), "utf8"));
+const listing = codex.interface ?? {};
+/** Records an error unless `text` is a non-empty string of at most `limit` characters. */
+function requireText(where, text, limit) {
+	if (typeof text !== "string" || text === "") errors.push(`${where}: missing`);
+	else if (text.length > limit) errors.push(`${where}: ${text.length} characters, limit ${limit}`);
+}
+const LISTING_LIMITS = { displayName: 30, shortDescription: 30, longDescription: 4000, developerName: 80, category: 80, logo: 1024, composerIcon: 1024 };
+for (const [key, limit] of Object.entries(LISTING_LIMITS)) requireText(`.codex-plugin/plugin.json: interface.${key}`, listing[key], limit);
+for (const key of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
+	requireText(`.codex-plugin/plugin.json: interface.${key}`, listing[key], 1024);
+	if (!String(listing[key]).startsWith("https://")) errors.push(`.codex-plugin/plugin.json: interface.${key} must be an https URL`);
+}
+if (!Array.isArray(listing.capabilities) || listing.capabilities.length > 20) errors.push(".codex-plugin/plugin.json: interface.capabilities must be a list of at most 20");
+else for (const [i, text] of listing.capabilities.entries()) requireText(`.codex-plugin/plugin.json: interface.capabilities[${i}]`, text, 120);
+if (!Array.isArray(listing.defaultPrompt) || listing.defaultPrompt.length > 3) errors.push(".codex-plugin/plugin.json: interface.defaultPrompt must be a list of at most 3");
+else for (const [i, text] of listing.defaultPrompt.entries()) requireText(`.codex-plugin/plugin.json: interface.defaultPrompt[${i}]`, text, 128);
+const cases = codex.extensions?.["com.openai"]?.review?.test_cases ?? {};
+if (cases.positive?.length !== 5 || cases.negative?.length !== 3) errors.push(".codex-plugin/plugin.json: OpenAI's review needs exactly five positive and three negative test cases");
+for (const { description, tools_triggered: tools } of cases.positive ?? []) {
+	for (const tool of String(tools).split(", ")) {
+		if (!KNOWN_TOOLS.has(tool)) errors.push(`.codex-plugin/plugin.json: test case "${description}" names "${tool}", which the MCP server does not declare`);
+	}
+}
+const auth = JSON.parse(readFileSync(join(root, "codex.mcp.json"), "utf8")).mcpServers?.alethia?.extensions?.["com.openai"]?.auth;
+if (auth?.type !== "oauth" || auth.client?.mode !== "cimd" || ![auth.authorizationUrl, auth.tokenUrl].every((u) => String(u).startsWith("https://alethialabs.io/"))) {
+	errors.push("codex.mcp.json: OpenAI needs an oauth auth block with authorizationUrl, tokenUrl on alethialabs.io and client.mode cimd");
+}
+
+// 7. The Grok manifest names the fixed-address MCP file.
+if (JSON.parse(readFileSync(join(root, ".grok-plugin/plugin.json"), "utf8")).mcpServers !== "./mcp.json") {
+	errors.push(".grok-plugin/plugin.json: mcpServers must be ./mcp.json");
 }
 
 if (errors.length > 0) {

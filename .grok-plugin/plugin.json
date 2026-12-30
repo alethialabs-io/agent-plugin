@@ -1,0 +1,20 @@
+{
+  "name": "alethia-agent",
+  "version": "0.1.2",
+  "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
+  "author": {
+    "name": "Alethia Labs",
+    "email": "support@alethialabs.io",
+    "url": "https://alethialabs.io"
+  },
+  "homepage": "https://alethialabs.io/docs/agents",
+  "repository": "https://github.com/alethialabs-io/agent-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "alethia",
+    "alethia labs"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "logo": "assets/logo.svg"
+}
