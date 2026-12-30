@@ -27,21 +27,17 @@ waits until a person opens the approval link in the Alethia console. See
 Each skill uses only tools the Alethia MCP server provides. `scripts/check-plugin.mjs` checks this
 on every pull request.
 
-## Choose your server
+## The server it connects to
 
-The plugin has no server address built in. Set `ALETHIA_MCP_URL` to your console's address plus
-`/api/mcp`, then start the agent:
+The plugin connects to **Alethia Cloud**, `https://alethialabs.io/api/mcp`, as soon as it is
+installed. That is the only address it carries. The agent sends the plugin's tool calls to that
+server and to nothing else; the plugin itself reads no file on your machine and keeps nothing.
 
-```bash
-# Alethia Cloud
-export ALETHIA_MCP_URL=https://alethialabs.io/api/mcp
+The first time the agent calls a tool, your browser opens so you can sign in (OAuth). No token is
+stored in this repository or in your configuration.
 
-# Your own instance
-export ALETHIA_MCP_URL=https://<your-console-address>/api/mcp
-```
-
-The first time the agent calls a tool, your browser opens so you can sign in. No token is stored in
-this repository or in your configuration.
+If you run your own Alethia instance, point the plugin at it instead: the steps for each agent are
+below. The address is your console's origin plus `/api/mcp`.
 
 ## Install
 
@@ -52,29 +48,40 @@ claude plugin marketplace add alethialabs-io/agent-plugin
 claude plugin install alethia-agent@alethialabs
 ```
 
-Claude Code reads `ALETHIA_MCP_URL` from your environment when it starts. Run `/mcp` to sign in.
+Run `/mcp` to sign in.
 
-### Cursor
+**Your own instance.** The server address is the plugin's `mcp_url` option, which defaults to Alethia
+Cloud. Change it in `/config`, or in your user `settings.json`:
 
-Add this repository as a plugin. `.cursor-plugin/plugin.json` points Cursor at `mcp.json`, which
-reads the address with `${env:ALETHIA_MCP_URL}`. Cursor fills in `${env:...}` values in a server's
-`url`. Start Cursor from a shell where `ALETHIA_MCP_URL` is set, or set it in your system
-environment.
+```json
+{
+  "pluginConfigs": {
+    "alethia-agent@alethialabs": {
+      "options": { "mcp_url": "https://alethia.example.com/api/mcp" }
+    }
+  }
+}
+```
+
+Claude Code reads this option only from user or managed settings, never from a project's settings,
+so a cloned repository cannot redirect the plugin.
 
 ### Codex
-
-Install the plugin for the skills, then add the server yourself:
 
 ```bash
 codex plugin marketplace add alethialabs-io/agent-plugin
 codex plugin add alethia-agent@alethialabs
-codex mcp add alethia --url "$ALETHIA_MCP_URL"
 codex mcp login alethia
 ```
 
-The last two commands are needed because Codex does not fill in environment variables in a
-plugin's MCP configuration: it would try to connect to the text `${ALETHIA_MCP_URL}`. So the Codex
-manifest declares no server, and `codex mcp add` lets your shell fill in the address.
+**Your own instance.** Codex does not fill in variables in a plugin's MCP configuration, so the
+plugin names Alethia Cloud directly. Add your own server under the same name; it replaces the
+plugin's:
+
+```bash
+codex mcp add alethia --url https://alethia.example.com/api/mcp
+codex mcp login alethia
+```
 
 Codex 0.154 and later hold MCP tools back from the model by default. To show the Alethia tools to
 the model directly, add this to `~/.codex/config.toml`:
@@ -84,18 +91,34 @@ the model directly, add this to `~/.codex/config.toml`:
 direct_only_tool_namespaces = ["mcp__alethia"]
 ```
 
+### Cursor
+
+Add this repository as a plugin. `.cursor-plugin/plugin.json` points Cursor at `mcp.json`, which
+names Alethia Cloud.
+
+**Your own instance.** Cursor shows a plugin's MCP configuration read-only. Turn off the plugin's
+`alethia` server in Cursor's MCP settings, and add your own in `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "alethia-self-hosted": { "url": "https://alethia.example.com/api/mcp" }
+  }
+}
+```
+
 ## What is in this repository
 
 | Path | For |
 | --- | --- |
 | `skills/` | The eight skills, one folder each |
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
-| `.mcp.json` | The server, for Claude Code (`${ALETHIA_MCP_URL}`) |
+| `.mcp.json` | The server, for Claude Code (the `mcp_url` option, default Alethia Cloud) |
 | `.cursor-plugin/` | Cursor plugin and marketplace manifests |
-| `mcp.json` | The server, for Cursor (`${env:ALETHIA_MCP_URL}`) |
+| `mcp.json` | The server, for Cursor (Alethia Cloud) |
 | `.codex-plugin/plugin.json` | Codex plugin manifest |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
-| `codex.mcp.json` | Empty on purpose: see the Codex section above |
+| `codex.mcp.json` | The server, for Codex (Alethia Cloud) |
 | `scripts/check-plugin.mjs` | Checks the skills and the MCP files |
 
 ## The MCP Registry listing

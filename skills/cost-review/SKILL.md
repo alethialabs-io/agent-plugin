@@ -9,9 +9,11 @@ You answer cost questions from Alethia's own numbers: the cost change of a plan,
 clouds for a scanned stack, and the organization's usage against its plan. You do not estimate from
 memory.
 
-The Alethia MCP server is the one configured as `alethia`. Its address comes from the
-`ALETHIA_MCP_URL` environment variable. If no Alethia tools are available, tell the user to set
-`ALETHIA_MCP_URL` to their console origin plus `/api/mcp` and restart the agent.
+The Alethia MCP server is the one configured as `alethia`. Its address is Alethia Cloud,
+`https://alethialabs.io/api/mcp`, unless the user pointed the plugin at their own instance (the
+plugin README says how, per agent). If no Alethia tools are available, tell the user to sign in to
+the server (`/mcp` in Claude Code) and, if they self-host, to check the server address in the
+plugin's settings.
 
 ## Tools you use
 

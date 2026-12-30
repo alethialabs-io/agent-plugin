@@ -1,12 +1,17 @@
 {
   "name": "alethialabs",
-  "owner": { "name": "Alethia Labs", "email": "support@alethialabs.io" },
-  "metadata": { "description": "The Alethia agent plugin: the Alethia MCP server and the skills that say when and how to use it." },
+  "owner": {
+    "name": "Alethia Labs",
+    "email": "support@alethialabs.io"
+  },
+  "metadata": {
+    "description": "The Alethia agent plugin: the Alethia MCP server and the skills that say when and how to use it."
+  },
   "plugins": [
     {
       "name": "alethia-agent",
       "source": "./",
-      "description": "Connect Cursor to Alethia: design, plan and request approval to apply cloud infrastructure across AWS, GCP, Azure and Hetzner."
+      "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply."
     }
   ]
 }

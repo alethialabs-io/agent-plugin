@@ -1,7 +1,7 @@
 {
   "name": "alethia-agent",
-  "version": "0.1.0",
-  "description": "Connect your coding agent to Alethia: design, plan and request approval to apply cloud infrastructure across AWS, GCP, Azure and Hetzner.",
+  "version": "0.1.1",
+  "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
   "author": {
     "name": "Alethia Labs",
     "email": "support@alethialabs.io",
@@ -18,5 +18,13 @@
     "mcp",
     "platform-engineering"
   ],
-  "privacyPolicyUrl": "https://alethialabs.io/privacy"
+  "privacyPolicyUrl": "https://alethialabs.io/privacy",
+  "userConfig": {
+    "mcp_url": {
+      "type": "string",
+      "title": "Alethia server",
+      "description": "The Alethia MCP server address. Leave the default for Alethia Cloud; for your own instance, enter its origin plus /api/mcp.",
+      "default": "https://alethialabs.io/api/mcp"
+    }
+  }
 }

@@ -9,9 +9,11 @@ Every change to the cloud goes in this order: **plan, read the plan, request app
 approves, the apply starts**. You can do every step except the approval. No tool approves. That is
 on purpose, and you must not try to get around it.
 
-The Alethia MCP server is the one configured as `alethia`. Its address comes from the
-`ALETHIA_MCP_URL` environment variable. If no Alethia tools are available, tell the user to set
-`ALETHIA_MCP_URL` to their console origin plus `/api/mcp` and restart the agent.
+The Alethia MCP server is the one configured as `alethia`. Its address is Alethia Cloud,
+`https://alethialabs.io/api/mcp`, unless the user pointed the plugin at their own instance (the
+plugin README says how, per agent). If no Alethia tools are available, tell the user to sign in to
+the server (`/mcp` in Claude Code) and, if they self-host, to check the server address in the
+plugin's settings.
 
 ## Tools you use
 

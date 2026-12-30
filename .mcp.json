@@ -2,7 +2,7 @@
   "mcpServers": {
     "alethia": {
       "type": "http",
-      "url": "${ALETHIA_MCP_URL}"
+      "url": "${user_config.mcp_url}"
     }
   }
 }
