@@ -12,8 +12,8 @@ on purpose, and you must not try to get around it.
 The Alethia MCP server is the one configured as `alethia`. Its address is Alethia Cloud,
 `https://alethialabs.io/api/mcp`, unless the user pointed the plugin at their own instance (the
 plugin README says how, per agent). If no Alethia tools are available, tell the user to sign in to
-the server (`/mcp` in Claude Code) and, if they self-host, to check the server address in the
-plugin's settings.
+the server (`/mcp` in Claude Code, `codex mcp login alethia` in Codex, the plugin's sign-in in
+ChatGPT) and, if they self-host, to check the server address in the plugin's settings.
 
 ## Tools you use
 

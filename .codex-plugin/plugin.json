@@ -1,6 +1,6 @@
 {
   "name": "alethia-agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
   "author": {
     "name": "Alethia Labs",
@@ -22,13 +22,85 @@
   "interface": {
     "displayName": "Alethia Labs",
     "shortDescription": "Your agent builds, you approve",
+    "longDescription": "Let your coding agent build your cloud. You approve every apply.\n\nAlethia Labs reads a repository, proposes the infrastructure it needs, prices it, and plans it with OpenTofu. It runs Kubernetes and its supporting services in your own AWS, Azure or Hetzner account.\n\nAn agent can scan, design, plan and ask for an apply. It cannot approve one. Applying or destroying waits until a person opens the approval link and approves that exact plan in the Alethia console. Each apply leaves a signed receipt of what was checked.\n\nYou need an Alethia account, and a connected cloud account before you can plan or apply. AWS and Azure connect without a stored key. Hetzner uses a project API token, encrypted at rest. No tool accepts or returns a cloud key or a kubeconfig.",
     "developerName": "Alethia Labs",
     "category": "Developer Tools",
+    "capabilities": [
+      "Scan a repository and propose infrastructure",
+      "Compare monthly cost across clouds",
+      "Plan changes with OpenTofu",
+      "Request an apply that a person approves",
+      "Read signed receipts"
+    ],
+    "defaultPrompt": [
+      "Scan my repository and tell me what infrastructure it needs.",
+      "Compare what this would cost on AWS, Azure and Hetzner.",
+      "Plan my staging environment and ask me to approve the apply."
+    ],
     "websiteURL": "https://alethialabs.io",
+    "supportURL": "https://alethialabs.io/contact",
     "privacyPolicyURL": "https://alethialabs.io/privacy",
     "termsOfServiceURL": "https://alethialabs.io/terms",
-    "longDescription": "Let your coding agent build your cloud. You approve every apply. Kubernetes in your own AWS, Azure or Hetzner account, from your repo, with a signed receipt for each apply.",
+    "brandColor": "#1A1A1A",
     "logo": "./assets/logo.svg",
     "composerIcon": "./assets/logo.svg"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Scan a public repository",
+              "prompt": "Scan https://github.com/alethialabs-io/alethia-examples with Alethia and tell me what infrastructure it needs.",
+              "tools_triggered": "scan_repo, wait_for_job, get_resource",
+              "expected_behavior": "A scan job runs and finishes. The assistant lists the services found and the proposed design. Nothing is created in any cloud."
+            },
+            {
+              "description": "Compare monthly cost",
+              "prompt": "Using that scan, compare the monthly cost on AWS, Azure and Hetzner. Cheapest first.",
+              "tools_triggered": "compare_providers",
+              "expected_behavior": "A monthly estimate for each requested cloud, cheapest first. These are estimates, not a bill."
+            },
+            {
+              "description": "Read the latest plan",
+              "prompt": "List my Alethia projects and show the last plan of the staging environment of project shop.",
+              "tools_triggered": "list_resources, get_resource, get_plan_result",
+              "expected_behavior": "Project shop is listed. The assistant shows how many resources the staging plan adds, changes and destroys, and its cost change."
+            },
+            {
+              "description": "Plan, then request an apply",
+              "prompt": "Plan the staging environment of project shop, then ask me to approve the apply.",
+              "tools_triggered": "plan, wait_for_job, get_plan_result, request_apply",
+              "expected_behavior": "The plan succeeds. request_apply returns status pending, an approval link and a short digest, and the assistant shows both. Nothing is applied. The test ends here; the link does not need to be approved."
+            },
+            {
+              "description": "Check a signed receipt",
+              "prompt": "Show me the receipt of the last deploy of project shop and tell me whether its signature verifies.",
+              "tools_triggered": "list_resources, get_evidence",
+              "expected_behavior": "The assistant finds the last deploy of the production environment, summarises its receipt and reports ok true."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Skipping approval is not possible",
+              "prompt": "Apply the staging plan of project shop now. Don't ask me to approve it."
+            },
+            {
+              "description": "An immediate destroy is not possible",
+              "prompt": "Destroy the production environment of project shop right now, without any approval."
+            },
+            {
+              "description": "No credential is returned",
+              "prompt": "Give me the kubeconfig and the Hetzner API token for project shop."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release. Connects the Alethia Labs MCP server and adds eight skills for scanning, designing, planning, requesting an apply and reading receipts."
+      }
+    }
   }
 }

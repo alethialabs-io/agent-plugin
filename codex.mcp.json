@@ -2,7 +2,19 @@
   "mcpServers": {
     "alethia": {
       "type": "http",
-      "url": "https://alethialabs.io/api/mcp"
+      "url": "https://alethialabs.io/api/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://alethialabs.io/api/auth/oauth2/authorize",
+            "tokenUrl": "https://alethialabs.io/api/auth/oauth2/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }
