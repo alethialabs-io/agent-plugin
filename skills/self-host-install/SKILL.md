@@ -61,9 +61,11 @@ storage, set up email, then upgrades and backups.
 
 ## Connect this plugin to the new instance
 
-1. Set `ALETHIA_MCP_URL` to the instance's origin plus `/api/mcp`, for example
-   `https://alethia.example.com/api/mcp` for the domain they installed on.
-2. Restart the agent so it reads the variable, and sign in when the browser opens.
+1. Point the plugin's `alethia` server at the instance's origin plus `/api/mcp`, for example
+   `https://alethia.example.com/api/mcp` for the domain they installed on. The plugin README gives
+   the step for each agent: in Claude Code, the `mcp_url` option of the plugin (`/config`); in Codex,
+   `codex mcp add alethia --url <address>`, which replaces the plugin's server of the same name.
+2. Restart the agent so it reads the new address, and sign in when the browser opens.
 3. Call `list_resources` with kind `runner` and check the bundled runner is online.
 
 If the MCP server answers that it is not configured on this deployment, look up "MCP is not

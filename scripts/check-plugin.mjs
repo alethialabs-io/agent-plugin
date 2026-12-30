@@ -9,7 +9,12 @@
 //   3. every tool a skill names in its "Tools you use" table is a tool the Alethia MCP server
 //      declares (KNOWN_TOOLS below, copied from EXTERNAL_TOOLS in
 //      apps/console/lib/ai/mcp/surface.ts of alethialabs-io/alethialabs);
-//   4. no MCP config file carries a server address: the address comes only from ALETHIA_MCP_URL.
+//   4. every MCP config file declares exactly one server, `alethia`, and its address is Alethia
+//      Cloud's: the hosted URL itself, or (Claude Code only) the `mcp_url` user option whose
+//      manifest default is the hosted URL. Self-hosters override it per agent (README). No other
+//      address, no environment variable: Claude's plugin directory blocks a `url` that is not an
+//      absolute https URL, `${user_config.KEY}` or "", and Codex does not expand variables at all;
+//   5. every manifest (Claude Code, Codex, Cursor, Gemini) names the same version.
 // Run: node scripts/check-plugin.mjs
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -54,11 +59,16 @@ const SKILLS = [
 	"self-host-install",
 ];
 
-/** The MCP config files, and the one value each server's address may hold. */
+/** Alethia Cloud's MCP endpoint: the only address the plugin may carry. */
+const HOSTED_URL = "https://alethialabs.io/api/mcp";
+
+/** The MCP config files, the field that holds the `alethia` server's address, and its one value. */
 const MCP_FILES = {
-	".mcp.json": "${ALETHIA_MCP_URL}",
-	"mcp.json": "${env:ALETHIA_MCP_URL}",
-	"codex.mcp.json": null,
+	".mcp.json": { field: "url", value: "${user_config.mcp_url}" },
+	"mcp.json": { field: "url", value: HOSTED_URL },
+	"codex.mcp.json": { field: "url", value: HOSTED_URL },
+	// Gemini CLI 0.71 calls `httpUrl` deprecated and asks for `url` with `"type": "http"`.
+	"gemini-extension.json": { field: "url", value: HOSTED_URL },
 };
 
 /** Lists every file under a directory, skipping .git and node_modules. */
@@ -114,12 +124,45 @@ for (const name of present) {
 	}
 }
 
-// 4. No server address in the MCP config files.
-for (const [file, allowed] of Object.entries(MCP_FILES)) {
+// 4. Every MCP config names the one `alethia` server at Alethia Cloud's address.
+for (const [file, { field, value }] of Object.entries(MCP_FILES)) {
 	const servers = JSON.parse(readFileSync(join(root, file), "utf8")).mcpServers ?? {};
+	const names = Object.keys(servers);
+	if (names.length !== 1 || names[0] !== "alethia") {
+		errors.push(`${file}: must declare exactly one server, "alethia" (found: ${names.join(", ") || "none"})`);
+	}
 	for (const [server, config] of Object.entries(servers)) {
-		if (allowed === null) errors.push(`${file}: declares "${server}"; this file must stay empty`);
-		else if (config.url !== allowed) errors.push(`${file}: "${server}" url must be ${allowed}`);
+		if (config[field] !== value) errors.push(`${file}: "${server}" ${field} must be ${value}`);
+		for (const other of ["url", "httpUrl", "command"].filter((k) => k !== field)) {
+			if (other in config) errors.push(`${file}: "${server}" must not set ${other}`);
+		}
+	}
+}
+
+// 4d. Grok Build (Cursor) refuses a `${VAR}` in mcp.json that the manifest does not declare; carry none.
+if (/\$\{/.test(readFileSync(join(root, "mcp.json"), "utf8"))) errors.push("mcp.json: holds a ${...} placeholder; it names the hosted URL only");
+
+// 5. Every manifest names the same version.
+const versions = Object.fromEntries(
+	[".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"].map((f) => [f, JSON.parse(readFileSync(join(root, f), "utf8")).version]),
+);
+if (new Set(Object.values(versions)).size !== 1) errors.push(`manifests disagree on the version: ${JSON.stringify(versions)}`);
+
+// 4b. The Claude Code option behind ${user_config.mcp_url} defaults to the hosted address.
+const claudeManifest = JSON.parse(readFileSync(join(root, ".claude-plugin/plugin.json"), "utf8"));
+const mcpUrlOption = claudeManifest.userConfig?.mcp_url;
+if (mcpUrlOption?.type !== "string" || mcpUrlOption.default !== HOSTED_URL) {
+	errors.push(`.claude-plugin/plugin.json: userConfig.mcp_url must be a string option with default ${HOSTED_URL}`);
+}
+if (mcpUrlOption?.sensitive) errors.push(".claude-plugin/plugin.json: userConfig.mcp_url is an address, not a secret");
+
+// 4c. No address other than the hosted one anywhere in the plugin's JSON or skills.
+for (const file of walk(root).filter((f) => f.endsWith(".json") || f.endsWith(".md"))) {
+	if (file.endsWith("README.md")) continue; // the README shows self-host examples on purpose
+	for (const match of readFileSync(file, "utf8").matchAll(/https:\/\/[^\s"'`)]*\/api\/mcp\b/g)) {
+		if (match[0] !== HOSTED_URL && !match[0].includes("example.com")) {
+			errors.push(`${file.slice(root.length)}: names the server address ${match[0]}; only ${HOSTED_URL} is allowed`);
+		}
 	}
 }
 

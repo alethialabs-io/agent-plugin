@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "alethia": {
-      "url": "${env:ALETHIA_MCP_URL}"
+      "url": "https://alethialabs.io/api/mcp"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "alethia-agent",
-  "version": "0.1.0",
-  "description": "Connect Codex to Alethia: design, plan and request approval to apply cloud infrastructure across AWS, GCP, Azure and Hetzner.",
+  "version": "0.1.1",
+  "description": "Let your coding agent build your cloud on AWS, Azure or Hetzner. You approve every apply.",
   "author": {
     "name": "Alethia Labs",
     "email": "support@alethialabs.io",
@@ -20,12 +20,15 @@
   "skills": "./skills/",
   "mcpServers": "./codex.mcp.json",
   "interface": {
-    "displayName": "Alethia",
-    "shortDescription": "Design, plan and request approval to apply cloud infrastructure",
+    "displayName": "Alethia Labs",
+    "shortDescription": "Your agent builds, you approve",
     "developerName": "Alethia Labs",
     "category": "Developer Tools",
     "websiteURL": "https://alethialabs.io",
     "privacyPolicyURL": "https://alethialabs.io/privacy",
-    "termsOfServiceURL": "https://alethialabs.io/terms"
+    "termsOfServiceURL": "https://alethialabs.io/terms",
+    "longDescription": "Let your coding agent build your cloud. You approve every apply. Kubernetes in your own AWS, Azure or Hetzner account, from your repo, with a signed receipt for each apply.",
+    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.svg"
   }
 }
